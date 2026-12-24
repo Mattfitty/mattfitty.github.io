@@ -42,12 +42,15 @@ const make = (tag, attrs, parent) => {
     const o = main.getBoundingClientRect();
     const at = el => { const b = el.getBoundingClientRect(); return { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height, el }; };
     const nodes = [...main.querySelectorAll('.n')].filter(n => n.offsetParent || getComputedStyle(n).display !== 'none').map(at);
+    // Every left-hand marker shares one x, so the pipe runs dead straight whatever the scrollbar width
+    const left = nodes.find(n => n.el.classList.contains('L')).x;
+    for (const n of nodes) if (n.el.classList.contains('L')) n.x = left;
     const cut = nodes.findIndex(n => n.el.classList.contains('reduce'));
     const pipe = nodes.slice(0, cut + 1), rest = nodes.slice(cut);
     svg.replaceChildren();
 
     // Running route, first part: down to the track
-    const tr = at(track), gx = nodes.find(n => n.el.classList.contains('L')).x, H = pin.clientHeight;
+    const tr = at(track), gx = left, H = pin.clientHeight;
     const before = rest.filter(n => n.y < tr.y), after = rest.filter(n => n.y > tr.y + tr.h - 1);
     const dOne = route([...before, { x: gx, y: tr.y }], 46);
     // The lap, drawn inside the held screen: in from the left gutter, once around, and back out
@@ -88,20 +91,56 @@ const make = (tag, attrs, parent) => {
     shade('hub', [[0, '#4c586c'], [.3, '#94a2b6'], [.5, '#dbe2ec'], [.7, '#94a2b6'], [1, '#4c586c']]);
 
     // A bolted flange seen from the side: two raised faces on a gasket, tapered hubs, studs and nuts
-    const flange = (n, blind) => {
-      const g = make('g', { transform: `translate(${n.x} ${n.y})${n.el.classList.contains('side') ? 'rotate(90)' : ''}` }, svg), f = make('g', { class: 'fit' }, g);
+    const flange = n => {
+      const g = make('g', { transform: `translate(${n.x} ${n.y})` }, svg), f = make('g', { class: 'fit' }, g);
       const r = W * 1.12, th = W * .4, gap = W * .07, hub = W * .62, o = W / 2, hb = W * .74, bx = W * .93;
       const neck = s => make('path', { d: `M${-hb} ${s * (gap + th - 2)}V${s * (gap + th)}L${-o - .5} ${s * (gap + th + hub)}H${o + .5}L${hb} ${s * (gap + th)}V${s * (gap + th - 2)}Z`, fill: 'url(#hub)' }, f);
-      if (!blind) neck(-1);
-      neck(1);
+      neck(-1); neck(1);
       for (const s of [-1, 1]) for (const x of [-bx, bx]) make('rect', { x: x - W * .1, y: s > 0 ? gap + th : -gap - th - W * .2, width: W * .2, height: W * .2, rx: 1, fill: '#28354b' }, f);
       make('rect', { x: -r * .86, y: -gap - 1, width: r * 1.72, height: gap * 2 + 2, fill: '#1c2738' }, f);
       for (const y of [-gap - th, gap]) make('rect', { x: -r, y, width: r * 2, height: th, rx: W * .07, fill: 'url(#steel)' }, f);
+      return { f, at: reach(n) };
+    };
+    const reach = n => {
       let best = 1e9, at = 0;
       for (let q = 0; q <= L1; q += 6) { const v = p[0].getPointAtLength(q), d = Math.hypot(v.x - n.x, v.y - n.y); if (d < best) { best = d; at = q; } }
-      return { f, at: Math.max(0, at - 4) };
+      return Math.max(0, at - 4);
     };
-    fittings = pipe.filter(n => /flange|cap/.test(n.el.className) || (small && n.el.classList.contains('turn'))).map(n => flange(n, /cap|turn/.test(n.el.className)));
+
+    // A flanged gate valve with its handwheel turned towards the text
+    const valve = n => {
+      const g = make('g', { transform: `translate(${n.x} ${n.y})` }, svg), f = make('g', { class: 'fit' }, g), u = W / 20;
+      const box = (x, y, w, h, fill, rx = 1.5) => make('rect', { x: x * u, y: y * u, width: w * u, height: h * u, rx: rx * u, fill }, f);
+      box(8, -6, 14, 12, '#8190a6'); box(20, -10, 5, 20, '#4c586c'); const s = small ? 28 : 36; box(24, -2.5, s - 23, 5, '#b8c3d2');
+      box(s, -17, 6, 34, '#b93508', 3); box(s + 1.5, -15, 2, 30, '#ff9a70', 1);
+      make('path', { d: `M${-10 * u} ${-24 * u}H${10 * u}C${10 * u} ${-15 * u} ${17 * u} ${-13 * u} ${17 * u} 0C${17 * u} ${13 * u} ${10 * u} ${15 * u} ${10 * u} ${24 * u}H${-10 * u}C${-10 * u} ${15 * u} ${-17 * u} ${13 * u} ${-17 * u} 0C${-17 * u} ${-13 * u} ${-10 * u} ${-15 * u} ${-10 * u} ${-24 * u}Z`, fill: 'url(#hub)' }, f);
+      box(-21, -31, 42, 7.5, 'url(#steel)'); box(-21, 23.5, 42, 7.5, 'url(#steel)');
+      return { f, at: reach(n) };
+    };
+
+    // The pump that feeds the line: open casing with a turning impeller, coupling and finned motor
+    const pump = (n, down) => {
+      const g = make('g', { transform: `translate(${n.x} ${n.y})` }, svg), f = make('g', { class: 'fit' }, g), u = W / 20;
+      const c = make('g', { transform: down ? `translate(${4 * u} ${-46 * u}) scale(${u})` : `translate(${50 * u} 0) scale(${u})` }, f);
+      const box = (x, y, w, h, fill, rx = 2) => make('rect', { x, y, width: w, height: h, rx, fill }, c);
+      shade('body', [[0, '#e3e9f1'], [.35, '#9aa8bc'], [1, '#3f4b5e']]); defs.lastChild.setAttribute('x2', 0); defs.lastChild.setAttribute('y2', 1);
+      box(-34, 42, 176, 9, '#28354b'); box(-20, 26, 40, 18, '#4c586c'); box(66, 24, 14, 20, '#4c586c'); box(110, 24, 14, 20, '#4c586c');
+      box(36, -6, 22, 12, '#b8c3d2'); box(42, -12, 9, 24, '#4c586c');
+      box(56, -27, 74, 54, 'url(#body)', 6); for (let i = 0; i < 6; i++) box(65 + i * 10, -23, 3, 46, 'rgba(28,39,56,.45)', 1);
+      box(128, -21, 11, 42, '#3f4b5e', 4); box(80, -37, 24, 12, '#4c586c');
+      if (down) { box(-14, 26, 20, 16, '#8190a6'); box(-26, 38, 44, 8, 'url(#steel)'); }
+      else { box(-46, -13, 22, 26, 'url(#body)', 1); box(-52, -23, 8, 46, 'url(#body)'); }
+      make('circle', { r: 39, fill: 'url(#body)' }, c); make('circle', { r: 30, fill: '#1c2f56' }, c);
+      const imp = make('g', { class: 'imp' }, c);
+      for (let i = 0; i < 6; i++) make('path', { d: 'M5 0Q15 -13 26 -7', stroke: '#8cc6ff', 'stroke-width': 4.5, 'stroke-linecap': 'round', transform: `rotate(${i * 60})` }, imp);
+      make('circle', { r: 7.5, fill: '#f0501a' }, imp);
+      for (let i = 0; i < 8; i++) make('circle', { r: 1.9, cx: 34.5 * Math.cos(i * Math.PI / 4 + .4), cy: 34.5 * Math.sin(i * Math.PI / 4 + .4), fill: '#28354b' }, c);
+      return { f, at: 0 };
+    };
+    fittings = pipe.flatMap(n => {
+      const has = k => n.el.classList.contains(k);
+      return has('flange') ? flange(n) : has('valve') ? valve(n) : has('pump') ? pump(n) : small && has('turn') ? pump(n, true) : [];
+    });
 
     // Concentric reducer: the pipe narrows smoothly to the running line
     {
