@@ -338,7 +338,7 @@ const make = (tag, attrs, parent) => {
   const near = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     near.disconnect();
-    import('./demos.js?v=10').then(m => m.start(still)).catch(err => { console.warn(err); document.querySelectorAll('.stage').forEach(s => s.classList.add('off')); });
+    import('./demos.js?v=11').then(m => m.start(still)).catch(err => { console.warn(err); document.querySelectorAll('.stage').forEach(s => s.classList.add('off')); });
   }, { rootMargin: '900px' });
   near.observe($('#wrist')); near.observe($('#rover'));
 }
