@@ -31,13 +31,40 @@
 <main id="top">
 
   <section class="hero">
+    <!-- An engineering drawing that fades into the site photo -->
+    <svg class="plan" viewBox="0 0 1000 900" preserveAspectRatio="xMinYMin meet" aria-hidden="true">
+      <defs>
+        <pattern id="g1" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#fff" stroke-opacity=".1"/></pattern>
+        <pattern id="g2" width="150" height="150" patternUnits="userSpaceOnUse"><path d="M150 0H0V150" fill="none" stroke="#fff" stroke-opacity=".17"/></pattern>
+      </defs>
+      <rect x="-600" width="1600" height="900" fill="url(#g1)"/><rect x="-600" width="1600" height="900" fill="url(#g2)"/>
+      <g class="far">
+        <path pathLength="1" d="M130 640V420A110 110 0 0 1 350 420V640"/><path pathLength="1" d="M142 640V424A98 98 0 0 1 338 424V640"/>
+        <path pathLength="1" d="M130 420H350M130 436H350M130 540H350"/><path pathLength="1" d="M205 640V590H275V640M240 590V640"/>
+        <path pathLength="1" d="M350 640V500H600V640M350 500L392 474V500L434 474V500L476 474V500L518 474V500L560 474V500L600 474V500"/>
+        <path pathLength="1" d="M372 525H578V585H372ZM413 525V585M454 525V585M495 525V585M536 525V585"/>
+        <path pathLength="1" d="M640 640L648 250H672L680 640M647 300H673M645 390H675M643 480H677M641 570H679"/>
+        <path pathLength="1" d="M680 560H860M680 576H860M730 576V640M742 576V640M730 600L742 624M800 576V640M812 576V640M800 600L812 624"/>
+        <path class="mid" d="M240 280V665M660 220V665"/>
+      </g>
+      <g class="near">
+        <path pathLength="1" d="M-600 640H900" stroke-width="2.5"/><path pathLength="1" d="M30 642l-14 16M39 642l-14 16M48 642l-14 16M112 642l-14 16M121 642l-14 16M130 642l-14 16M194 642l-14 16M203 642l-14 16M212 642l-14 16M276 642l-14 16M285 642l-14 16M294 642l-14 16M358 642l-14 16M367 642l-14 16M376 642l-14 16M440 642l-14 16M449 642l-14 16M458 642l-14 16M522 642l-14 16M531 642l-14 16M540 642l-14 16M604 642l-14 16M613 642l-14 16M622 642l-14 16M686 642l-14 16M695 642l-14 16M704 642l-14 16M768 642l-14 16M777 642l-14 16M786 642l-14 16M850 642l-14 16M859 642l-14 16M868 642l-14 16"/>
+        <path class="pw" d="M240 640V684Q240 700 256 700H544Q560 700 560 684V640M470 700V780M330 780V834Q330 850 346 850H800"/>
+        <path class="pi" d="M240 640V684Q240 700 256 700H544Q560 700 560 684V640M470 700V780M330 780V834Q330 850 346 850H800"/>
+        <path class="pf" d="M240 640V684Q240 700 256 700H544Q560 700 560 684V640"/><path class="pf" d="M470 700V780M330 780V834Q330 850 346 850H800"/>
+        <path class="fl" d="M228 662H252M228 667H252M548 662H572M548 667H572M300 688V712M305 688V712M520 688V712M525 688V712M458 736H482M458 741H482M318 812H342M318 817H342M430 838V862M435 838V862M620 838V862M625 838V862"/>
+        <path class="vv" d="M372 686V714L404 686V714ZM388 700V678M376 678H400"/><path class="vv" d="M520 836V864L552 836V864ZM536 850V828M524 828H548"/>
+        <path pathLength="1" d="M240 616V604M560 616V604M240 610H560M250 606L240 610L250 614M550 606L560 610L550 614"/>
+        <path pathLength="1" d="M610 780H634M622 640V780M618 650L622 640L626 650M618 770L622 780L626 770"/>
+      </g>
+    </svg>
     <img class="scene" src="assets/site-1200.webp" srcset="assets/site-700.webp 700w, assets/site-1200.webp 1200w" sizes="(max-width: 800px) 100vw, 56vw" width="1200" height="1428" alt="Matthew in an orange hard hat and high-visibility vest, standing in front of a large excavator" fetchpriority="high">
     <div class="wrap">
       <h1>I like hard problems, and the people you solve them with.</h1>
       <p class="lead">I'm Matthew Fticar. I work on piping for nuclear plants as an associate analyst in mechanical design at Kinectrics, and I live in Hamilton, Ontario.</p>
       <p class="acts"><a class="btn" href="#work">Follow the pipe</a> <a class="btn ghost" href="mailto:matthew.fticar@gmail.com">Email me</a></p>
     </div>
-    <i class="n L cap" style="top:calc(100% - 86px)"></i>
+    <i class="n side cap" style="left:47%;top:86.67%"></i><i class="n L turn" style="top:86.67%"></i>
   </section>
 
   <section class="soil" id="work">
@@ -172,10 +199,12 @@
       <h2>The day I nearly stopped twice</h2>
       <ol class="beats">
         <li data-km="0">A friend and I set out to run 100&nbsp;km around a track.</li>
-        <li data-km="30">People came by to visit us throughout the day.</li>
-        <li data-km="65">At 65&nbsp;km my knee hurt, I had no energy, and I almost stopped.</li>
-        <li data-km="80">At 80&nbsp;km I almost stopped again. I sat down in a chair and took a nap.</li>
-        <li data-km="82">Then I got up and got going.</li>
+        <li data-km="22">People came by to visit us throughout the day.</li>
+        <li data-km="50">At 50&nbsp;km it first started to feel hard.</li>
+        <li data-km="65">At 65&nbsp;km I felt down, because there was still so far to go. I sat in a chair, took a nap, and almost stopped.</li>
+        <li data-km="67">Then I got up and got going.</li>
+        <li data-km="80">At 80&nbsp;km there was pain everywhere, especially in my knee. I almost stopped again.</li>
+        <li data-km="83">But we had each other's backs, so we kept moving.</li>
         <li data-km="100">We finished together, more than 15 hours after we started.</li>
       </ol>
     </div>
@@ -220,15 +249,15 @@
     <div class="wrap">
       <h2>Learning how other people live</h2>
       <p class="lead">I love the adventure of travel, but it's the people and their culture that stay with me. Seeing how differently people live gives me perspective, and a lot of respect.</p>
-      <dl class="places">
-        <div><dt>China</dt><dd>The kindness and hospitality of the people I met</dd></div>
-        <div><dt>Portugal</dt><dd>How family sits at the core of life</dd></div>
-        <div><dt>Peru</dt><dd>The respect for nature and the land</dd></div>
-        <div><dt>Italy</dt><dd>The way ordinary life is made into art</dd></div>
-        <div><dt>Guatemala</dt><dd>The energy people bring to the day</dd></div>
-      </dl>
+      <ul class="stamps">
+        <li style="--c:#c8362b"><div class="stamp"><svg viewBox="0 0 240 170" role="img" aria-label="A teapot pouring into two cups"><rect width="240" height="170" fill="#c8362b"/><circle cx="120" cy="80" r="62" fill="#e2574a"/><path d="M0 142H240V170H0Z" fill="#8f1f19"/><path d="M66 70Q62 118 82 128H128Q148 118 144 70Z" fill="#fff6e6"/><path d="M144 86Q166 84 176 64L184 68Q174 104 143 106Z" fill="#fff6e6"/><path d="M66 82Q38 78 42 100Q46 116 72 114" fill="none" stroke="#fff6e6" stroke-width="8"/><path d="M72 70Q105 50 138 70Z" fill="#f7c64a"/><circle cx="105" cy="55" r="6" fill="#f7c64a"/><path d="M84 98Q105 84 126 98M90 108Q105 98 120 108" fill="none" stroke="#c8362b" stroke-width="3"/><path d="M181 70Q190 90 189 118" fill="none" stroke="#f7c64a" stroke-width="4" stroke-linecap="round"/><path d="M172 118H206Q205 141 189 141Q173 141 172 118ZM20 120H50Q49 141 35 141Q21 141 20 120Z" fill="#fff6e6"/><path d="M29 110Q24 102 30 95M40 110Q35 102 41 95" fill="none" stroke="#fff6e6" stroke-width="3" stroke-linecap="round"/></svg><h3><img src="assets/flags/cn.svg" width="32" height="24" alt="Flag of China">China</h3><p>The kindness and hospitality of the people I met</p></div></li>
+        <li style="--c:#1f5fae"><div class="stamp"><svg viewBox="0 0 240 170" role="img" aria-label="A family at the door of a tiled house"><rect width="240" height="170" fill="#f4b83f"/><circle cx="196" cy="36" r="20" fill="#fff1c9"/><path d="M0 146H240V170H0Z" fill="#c97a1f"/><rect x="40" y="62" width="160" height="86" fill="#fff"/><g fill="none" stroke="#1f5fae" stroke-width="2.5"><path d="M44 70h20v20h-20zM64 70h20v20h-20zM44 90h20v20h-20zM64 90h20v20h-20zM44 110h20v20h-20zM64 110h20v20h-20zM156 70h20v20h-20zM176 70h20v20h-20zM156 90h20v20h-20zM176 90h20v20h-20zM156 110h20v20h-20zM176 110h20v20h-20z"/><path d="M44 70l40 40M84 70l-40 40M44 110l20 20l20-20M156 70l40 40M196 70l-40 40M156 110l20 20l20-20"/></g><path d="M28 64L120 22L212 64Z" fill="#c8452b"/><path d="M92 148V96Q92 74 120 74Q148 74 148 96V148Z" fill="#1f5fae"/><g><circle cx="107" cy="106" r="8" fill="#f3c9a0"/><path d="M95 150Q95 117 107 117Q119 117 119 150Z" fill="#fff"/><circle cx="133" cy="109" r="8" fill="#e0a878"/><path d="M121 150Q121 120 133 120Q145 120 145 150Z" fill="#f4b83f"/><circle cx="120" cy="126" r="6" fill="#f3c9a0"/><path d="M111 152Q111 134 120 134Q129 134 129 152Z" fill="#c8452b"/></g></svg><h3><img src="assets/flags/pt.svg" width="32" height="24" alt="Flag of Portugal">Portugal</h3><p>How family sits at the core of life</p></div></li>
+        <li style="--c:#2f7d5b"><div class="stamp"><svg viewBox="0 0 240 170" role="img" aria-label="Terraced green slopes below snowy mountains"><rect width="240" height="170" fill="#7cc4e8"/><circle cx="190" cy="40" r="20" fill="#ffd45e"/><path d="M-10 130L58 34L104 96L142 22L250 140V170H-10Z" fill="#54708f"/><path d="M58 34L38 62L50 58L58 68L68 56L80 64ZM142 22L118 60L132 54L142 68L154 52L172 58Z" fill="#fff"/><path d="M0 118Q70 84 130 112T240 104V170H0Z" fill="#2f7d5b"/><path d="M0 132Q70 98 130 126T240 118M0 146Q70 112 130 140T240 132M0 160Q70 126 130 154T240 146" fill="none" stroke="#8ccf7e" stroke-width="5"/><path d="M168 122v-16h4l2-18q1-6 7-5l3 3-1 4-4 1v13h16q5 0 5 6v12h-5v-9h-17v9z" fill="#fff6e6"/></svg><h3><img src="assets/flags/pe.svg" width="32" height="24" alt="Flag of Peru">Peru</h3><p>The respect for nature and the land</p></div></li>
+        <li style="--c:#7a4a9e"><div class="stamp"><svg viewBox="0 0 240 170" role="img" aria-label="A framed painting of hills and cypress trees"><rect width="240" height="170" fill="#e9785a"/><path d="M0 146H240V170H0Z" fill="#a8432c"/><rect x="42" y="18" width="156" height="114" rx="3" fill="#b9811f"/><rect x="49" y="25" width="142" height="100" fill="#f2cf6b"/><rect x="58" y="34" width="124" height="82" fill="#f9dfb1"/><circle cx="156" cy="54" r="11" fill="#e9785a"/><path d="M58 92Q88 66 120 86T182 78V116H58Z" fill="#9dbb58"/><path d="M58 104Q96 84 130 102T182 96V116H58Z" fill="#5f8c3f"/><path d="M82 94Q74 70 82 50Q90 70 82 94ZM99 98Q92 78 99 62Q106 78 99 98Z" fill="#2c5a3a"/><path d="M128 84h22v14h-22z" fill="#fff"/><path d="M125 85L139 74L153 85Z" fill="#c8452b"/><path d="M212 58L176 142" stroke="#fff6e6" stroke-width="6" stroke-linecap="round"/><path d="M181 128L168 158Q180 156 190 133Z" fill="#7a4a9e"/></svg><h3><img src="assets/flags/it.svg" width="32" height="24" alt="Flag of Italy">Italy</h3><p>The way ordinary life is made into art</p></div></li>
+        <li style="--c:#d1348b"><div class="stamp"><svg viewBox="0 0 240 170" role="img" aria-label="A giant round kite in bright colours"><rect width="240" height="170" fill="#2b6fc4"/><path d="M0 170V146L52 112L88 138L132 100L190 146L240 126V170Z" fill="#1a4685"/><g transform="translate(122 70)"><g><path d="M0 0L58.0 0.0L50.2 29.0Z" fill="#ffd13f"/><path d="M0 0L50.2 29.0L29.0 50.2Z" fill="#e8452f"/><path d="M0 0L29.0 50.2L-0.0 58.0Z" fill="#2fae6b"/><path d="M0 0L-0.0 58.0L-29.0 50.2Z" fill="#d1348b"/><path d="M0 0L-29.0 50.2L-50.2 29.0Z" fill="#ffd13f"/><path d="M0 0L-50.2 29.0L-58.0 -0.0Z" fill="#e8452f"/><path d="M0 0L-58.0 -0.0L-50.2 -29.0Z" fill="#2fae6b"/><path d="M0 0L-50.2 -29.0L-29.0 -50.2Z" fill="#d1348b"/><path d="M0 0L-29.0 -50.2L0.0 -58.0Z" fill="#ffd13f"/><path d="M0 0L0.0 -58.0L29.0 -50.2Z" fill="#e8452f"/><path d="M0 0L29.0 -50.2L50.2 -29.0Z" fill="#2fae6b"/><path d="M0 0L50.2 -29.0L58.0 0.0Z" fill="#d1348b"/></g><circle r="36" fill="none" stroke="#fff" stroke-width="5"/><circle r="22" fill="#fff"/><circle r="15" fill="#e8452f"/><circle r="7" fill="#ffd13f"/></g><path d="M122 128Q112 142 126 150T118 172" fill="none" stroke="#fff" stroke-width="3"/><path d="M112 140l12 4-10 6zM130 152l-12 3 9 7z" fill="#ffd13f"/></svg><h3><img src="assets/flags/gt.svg" width="32" height="24" alt="Flag of Guatemala">Guatemala</h3><p>The energy people bring to the day</p></div></li>
+      </ul>
       <div class="shots">
-        <figure><img src="assets/china-1200.webp" srcset="assets/china-700.webp 700w, assets/china-1200.webp 1200w" sizes="(max-width: 800px) 90vw, 560px" width="1200" height="1143" loading="lazy" alt="Matthew standing with two women beside a bronze lion outside a temple in China"><figcaption>China</figcaption></figure>
+        <figure><img src="assets/chongqing-1300.webp" srcset="assets/chongqing-700.webp 700w, assets/chongqing-1300.webp 1300w" sizes="(max-width: 800px) 90vw, 620px" width="1300" height="917" loading="lazy" alt="Matthew and two friends smiling with three boys in a wide green field"><figcaption>Chongqing, China</figcaption></figure>
         <figure><img src="assets/hike-1300.webp" srcset="assets/hike-700.webp 700w, assets/hike-1300.webp 1300w" sizes="(max-width: 800px) 90vw, 560px" width="1300" height="1238" loading="lazy" alt="Matthew with a hiking pack in front of a smoking volcano"><figcaption>Volcán de Fuego, Guatemala</figcaption></figure>
         
       </div>

@@ -47,7 +47,7 @@ const make = (tag, attrs, parent) => {
     svg.replaceChildren();
 
     // Running route, first part: down to the track
-    const tr = at(track), gx = nodes[0].x, H = pin.clientHeight;
+    const tr = at(track), gx = nodes.find(n => n.el.classList.contains('L')).x, H = pin.clientHeight;
     const before = rest.filter(n => n.y < tr.y), after = rest.filter(n => n.y > tr.y + tr.h - 1);
     const dOne = route([...before, { x: gx, y: tr.y }], 46);
     // The lap, drawn inside the held screen: in from the left gutter, once around, and back out
@@ -75,10 +75,10 @@ const make = (tag, attrs, parent) => {
     const probe = make('path', { d: dIn }, lapSvg), a = probe.getTotalLength();
     probe.setAttribute('d', dIn + lap); const z = probe.getTotalLength(); loop = [start[1] + a, start[1] + z]; probe.remove();
     // Where the run nearly ended
-    for (const k of [65, 80]) {
+    for (const k of [50, 65, 80]) {
       const q = t[1].getPointAtLength(a + (z - a) * k / 100), g = make('g', { class: 'mark', transform: `translate(${q.x} ${q.y})` }, lapSvg);
       make('circle', { r: small ? 5 : 7 }, g);
-      const up = q.y < b.y + 4, tx = make('text', { x: up ? 0 : small ? 11 : -14, y: up ? -14 : 5, 'text-anchor': up ? 'middle' : small ? 'start' : 'end' }, g); tx.textContent = k;
+      const up = q.y < b.y + b.h * .12, east = q.x > b.x + b.w / 2 && !up, tx = make('text', { x: up ? 0 : (east !== small) ? 14 : -14, y: up ? -14 : 5, 'text-anchor': up ? 'middle' : (east !== small) ? 'start' : 'end' }, g); tx.textContent = k;
     }
 
     // Shading across the fittings, dark at the edges like the pipe itself
@@ -89,7 +89,7 @@ const make = (tag, attrs, parent) => {
 
     // A bolted flange seen from the side: two raised faces on a gasket, tapered hubs, studs and nuts
     const flange = (n, blind) => {
-      const g = make('g', { transform: `translate(${n.x} ${n.y})` }, svg), f = make('g', { class: 'fit' }, g);
+      const g = make('g', { transform: `translate(${n.x} ${n.y})${n.el.classList.contains('side') ? 'rotate(90)' : ''}` }, svg), f = make('g', { class: 'fit' }, g);
       const r = W * 1.12, th = W * .4, gap = W * .07, hub = W * .62, o = W / 2, hb = W * .74, bx = W * .93;
       const neck = s => make('path', { d: `M${-hb} ${s * (gap + th - 2)}V${s * (gap + th)}L${-o - .5} ${s * (gap + th + hub)}H${o + .5}L${hb} ${s * (gap + th)}V${s * (gap + th - 2)}Z`, fill: 'url(#hub)' }, f);
       if (!blind) neck(-1);
@@ -101,7 +101,7 @@ const make = (tag, attrs, parent) => {
       for (let q = 0; q <= L1; q += 6) { const v = p[0].getPointAtLength(q), d = Math.hypot(v.x - n.x, v.y - n.y); if (d < best) { best = d; at = q; } }
       return { f, at: Math.max(0, at - 4) };
     };
-    fittings = pipe.filter(n => /flange|cap/.test(n.el.className)).map(n => flange(n, n.el.classList.contains('cap')));
+    fittings = pipe.filter(n => /flange|cap/.test(n.el.className) || (small && n.el.classList.contains('turn'))).map(n => flange(n, /cap|turn/.test(n.el.className)));
 
     // Concentric reducer: the pipe narrows smoothly to the running line
     {
@@ -122,8 +122,8 @@ const make = (tag, attrs, parent) => {
     along(p[0], 0, L1); along(t[0], start[0], len[0]);
     const eye = innerHeight * .68, held = tr.h - H, inY = Math.min(eye, yb - 50);
     add(tr.y + inY, start[1] + inY, 0);
-    // Pace of the run: it stalls at 65 and 80 km, as it did on the day
-    for (const [f, k] of [[.05, 0], [.40, 65], [.52, 65], [.61, 80], [.73, 80], [.90, 100]]) add(tr.y + eye + held * f, loop[0] + (loop[1] - loop[0]) * k / 100, 0);
+    // Pace of the run: it slows at 50 km and stalls at 65 and 80, as it did on the day
+    for (const [f, k] of [[.04, 0], [.28, 50], [.36, 51], [.43, 65], [.56, 65], [.65, 80], [.77, 80], [.92, 100]]) add(tr.y + eye + held * f, loop[0] + (loop[1] - loop[0]) * k / 100, 0);
     add(tr.y + eye + held, start[1] + len[1], 0);
     along(t[2], start[2], len[2]);
     svg._all = start[2] + len[2];
