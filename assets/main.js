@@ -179,8 +179,9 @@ const make = (tag, attrs, parent) => {
   };
   const aim = () => {
     const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
-    const lead = scrollY < 10 ? innerHeight * .97 : innerHeight * .68;
-    goal = still || end ? svg._all : lengthAt(scrollY + lead);
+    // What shows on arrival never pulls back, so nudging the page near the top stays steady
+    const hero = Math.min(innerHeight, $('.hero').offsetHeight) * .97;
+    goal = still || end ? svg._all : Math.max(lengthAt(hero), lengthAt(scrollY + innerHeight * .68));
   };
   const paint = () => {
     for (const { e, a, L } of strokes) {
