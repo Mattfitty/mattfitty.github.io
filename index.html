@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://mattfitty.github.io/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 </head>
 <body>
 <a class="skip" href="#work">Skip to my work</a>
@@ -112,7 +112,8 @@
       <div>
         <h2>Finding 42% more flow</h2>
         <p>I ran PIPE-FLO calculations on connection tooling, then used the results to drive design changes. Flow performance improved by 42%.</p>
-        <p>Here's the same kind of problem in miniature. The pressure is fixed, so what would you change?</p>
+        <p>PIPE-FLO is steady-state hydraulic modelling software. It works out the flow and pressure throughout a piping system once conditions have settled. I build each model from the design documentation, use it to see how replacing a valve or a run of pipe would affect a nuclear system, and document the results in a report.</p>
+        <p class="try">The demo is the same kind of problem in miniature. The pressure is fixed, so what would you change?</p>
       </div>
       <form class="rig" id="rig" aria-label="Pipe flow demo">
         <svg viewBox="0 0 600 210" role="img" aria-label="A pipe with elbows, with water moving through it"><path id="rp1"/><path id="rp2"/><path id="rp3"/></svg>
@@ -123,6 +124,16 @@
         <label>Length <output id="oL"></output><input id="L" type="range" min="6" max="20" value="12"></label>
         <p class="fine">Water at a fixed 100&nbsp;kPa pressure drop, solved with the Darcy–Weisbach equation. The numbers are invented for this demo and aren't from any project.</p>
       </form>
+    </div>
+    <div class="wrap ran">
+        <h3>Systems I've run calculations for</h3>
+        <ul class="systems">
+          <li>CANDU calandria relief ducts</li>
+          <li>Firewater</li>
+          <li>Low-pressure service water</li>
+          <li>Instrument air manifolds</li>
+          <li>Temporary hose routing</li>
+        </ul>
     </div>
     <i class="n R" style="top:calc(100% - 10px)"></i><i class="n L" style="top:calc(100% - 10px)"></i>
   </section>
@@ -328,6 +339,6 @@
 
   <svg id="line" aria-hidden="true"></svg>
 </main>
-<script type="module" src="assets/main.js?v=8"></script>
+<script type="module" src="assets/main.js?v=9"></script>
 </body>
 </html>
