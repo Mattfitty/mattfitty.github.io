@@ -165,13 +165,30 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--pipe);curso
 
 .race{padding:68px 0 100px}
 .race h2{margin-bottom:20px}
-.legs{margin:28px 0}
-.legs li{padding:9px 0 13px;position:relative;font-weight:600}
-.legs li::after{content:"";display:block;height:8px;margin-top:5px;width:var(--w);background:var(--pipe)}
-.legs span{display:inline-block;width:4em;font-weight:400}
-.fin-img{aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;width:100%}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
-.pair img{width:100%;aspect-ratio:1/1.02;object-fit:cover;object-position:50% 20%}
+.race .head .lead{margin-bottom:16px}
+.far{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(24px,3.4vw,44px);margin:44px 0 28px}
+.mapbox{border-radius:14px;overflow:hidden;background:#e9eff6}
+#racemap{display:block;width:100%;height:100%;--k:1}
+#racemap path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#racemap .lake{fill:#b5d4f3}#racemap .isl{fill:#e9eff6}
+#racemap .way{stroke:#fff;stroke-width:calc(8px*var(--k))}#racemap .go{stroke:var(--pipe);stroke-width:calc(4.5px*var(--k))}
+#racemap .dots circle{fill:#fff;stroke:var(--ink);stroke-width:2.5}
+#racemap text{font-size:calc(16px*var(--k));font-weight:600;fill:var(--ink)}#racemap .big{font-size:calc(19px*var(--k));font-weight:750}
+#racemap .water{fill:#2f629c;font-weight:500}
+#racemap .sz{transform:scale(var(--k))}
+#racemap .bub{fill:#fff;stroke:var(--pipe);stroke-width:3}#racemap .tail{fill:var(--pipe)}
+#racemap .fig path,#racemap .fig circle{fill:none;stroke:var(--ink);stroke-width:2.6}#racemap .fig .hd{fill:var(--ink);stroke:none}
+#racemap .fig .wh{stroke:var(--pipe);stroke-width:2}#racemap .fig .wave{stroke:#3f86cf}
+.legs{display:flex;flex-direction:column}
+.legs h3{margin-bottom:14px}
+.legs button{flex:1;display:grid;grid-template-columns:1fr auto;align-content:center;gap:4px 12px;width:100%;padding:14px 0 14px 18px;border:0;border-left:5px solid #dbe3ee;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .25s}
+.legs button+button{margin-top:10px}
+.legs button:hover,.legs button.on{border-color:var(--pipe)}
+.legs span,.legs b{font-size:1.32rem;line-height:1.2;font-weight:700}.legs b{font-variant-numeric:tabular-nums}
+.legs em{grid-column:1/-1;font-style:normal;line-height:1.45;text-wrap:pretty}
+.legs .fine{margin-top:16px}
+.trio{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,.9fr) minmax(0,1.02fr);gap:20px}
+.trio img{width:100%;height:clamp(300px,34vw,410px);object-fit:cover;object-position:50% 22%}
 
 .travel{background:linear-gradient(#8dbbee,#a9cdf3 45%,#7f9fcf);padding:84px 0 30px}
 .travel h2{margin-bottom:20px}
@@ -225,6 +242,7 @@ figcaption{margin-top:10px;font-weight:600}
   .stamps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 14px;margin-inline:-8px 0}.stamps li:last-child{grid-column:1/-1;justify-self:center;width:62%}.stamp{padding:14px 13px 18px}
   .shots figure+figure img{height:auto;flex:none}.lesson{padding:40px 0 84px}
   .shots{grid-template-columns:minmax(0,1fr)}
+  .far{grid-template-columns:minmax(0,1fr);margin-top:32px}.trio{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.trio img{height:auto;aspect-ratio:1/1.05}.trio img:first-child{grid-column:1/-1;aspect-ratio:4/4.6}
   .end{padding-top:56px}#fuego{margin-top:-20px;object-position:50% 60%}
 }
 @media(max-height:560px) and (min-width:620px){

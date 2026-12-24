@@ -118,6 +118,7 @@ function rover(still) {
     const raw = atob(parts[name]), b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i);
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(b.buffer), n => n / 1e4), 3));
     if (thin === 'z') geo.rotateX(-Math.PI / 2);
+    if (name === 'battery' || name === 'jetson') geo.rotateX(Math.PI); // exported base-up, so turn them open side up
     geo.computeVertexNormals(); return geo;
   };
   const slot = [[600, 552], [925, 552], [1250, 552], [600, 1068], [925, 1068], [1250, 1068], [810, 258], [1180, 1362]].map(([x, y]) => [(x - CX) * S, (y - CY) * S]);

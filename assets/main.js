@@ -275,12 +275,70 @@ const make = (tag, attrs, parent) => {
   }
 }
 
+/* ---------- The race legs, to scale on a map around Toronto ---------- */
+{
+  const map = $('#racemap'), D = Math.PI / 180, small = matchMedia('(max-width: 860px)');
+  const legs = {}, order = ['swim', 'bike', 'run'], time = { swim: 1500, bike: 5200, run: 2800 };
+  for (const k of order) {
+    const path = $(`.go.${k}`, map), pin = $(`.pinm[data-leg="${k}"]`, map), len = path.getTotalLength();
+    path.style.strokeDasharray = `${len} ${len + 20}`;
+    legs[k] = { path, pin, fig: $('.fig', pin), len, btn: $(`.legs [data-leg="${k}"]`), y: +$('.fig', pin).getAttribute('transform').match(/ (-?\d+)\)/)[1] };
+  }
+  // Knee or elbow position between two ends, for limbs of length a and b
+  const bend = (x0, y0, x1, y1, a, b, side) => {
+    const dx = x1 - x0, dy = y1 - y0, d = Math.min(Math.hypot(dx, dy), a + b - .01), m = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - m * m)) * side;
+    return `M${x0} ${y0}L${(x0 + dx / d * m - dy / d * h).toFixed(1)} ${(y0 + dy / d * m + dx / d * h).toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  };
+  const swing = (x, y, up, low, a, b) => { const kx = x + up * Math.sin(a), ky = y + up * Math.cos(a); return `M${x} ${y}L${kx.toFixed(1)} ${ky.toFixed(1)}L${(kx + low * Math.sin(b)).toFixed(1)} ${(ky + low * Math.cos(b)).toFixed(1)}`; };
+  // Figures are drawn facing left
+  const move = {
+    swim: (g, p) => { const a = -p * 7; $('.arm', g).setAttribute('d', `M-2 0L${(-2 + 8 * Math.sin(a)).toFixed(1)} ${(-8 * Math.cos(a)).toFixed(1)}L${(-6 + 13 * Math.sin(a - .3)).toFixed(1)} ${Math.min(6, -10 * Math.cos(a - .3)).toFixed(1)}`); $('.wave', g).setAttribute('transform', `translate(${(Math.sin(p * 5) * 1.6).toFixed(1)} 0)`); },
+    bike: (g, p) => [['.l1', 0], ['.l2', Math.PI]].forEach(([c, o]) => { const a = -p * 9 + o; $(c, g).setAttribute('d', bend(5, -5, 4 * Math.cos(a), 8 + 4 * Math.sin(a), 9, 9, 1)); }),
+    run: (g, p) => { const s = p * 11; [['.l1', 0], ['.l2', Math.PI]].forEach(([c, o]) => { const a = -Math.sin(s + o) * .95 - .12; $(c, g).setAttribute('d', swing(1, 2, 7.5, 7.5, a, a + .45 + .55 * Math.cos(s + o))); }); [['.a1', Math.PI], ['.a2', 0]].forEach(([c, o]) => { const a = -Math.sin(s + o) * .8; $(c, g).setAttribute('d', swing(-1, -7, 6, 6, a, a - 1.4)); }); },
+  };
+  const place = (k, f, sec) => {
+    const l = legs[k], at = l.len * f, p = l.path.getPointAtLength(at), q = l.path.getPointAtLength(Math.max(0, at - 6)), r = l.path.getPointAtLength(Math.min(l.len, at + 6));
+    l.path.style.strokeDashoffset = l.len - at; l.path.style.opacity = f ? 1 : 0;
+    l.pin.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    l.fig.setAttribute('transform', `translate(0 ${l.y}) scale(${r.x - q.x > .5 ? -1 : 1} 1)`);
+    move[k](l.fig, sec);
+  };
+  let job = 0;
+  const light = k => order.forEach(n => legs[n].btn.classList.toggle('on', n === k));
+  const play = list => {
+    const id = ++job; order.forEach(k => { place(k, list.includes(k) ? 0 : 1, .16); legs[k].pin.style.display = list.length > 1 && k !== list[0] ? 'none' : ''; });
+    const next = i => {
+      if (i === list.length) return light();
+      const k = list[i], ms = still ? 1 : time[k]; let t0;
+      light(k); legs[k].pin.style.display = ''; map.append(legs[k].pin);
+      const step = t => {
+        if (id !== job) return;
+        t0 ??= t; const u = Math.min(1, (t - t0) / ms);
+        place(k, u * u * (3 - 2 * u), u < 1 ? (t - t0) / 1000 : .16);
+        if (u < 1) requestAnimationFrame(step); else next(i + 1);
+      };
+      requestAnimationFrame(step);
+    };
+    next(0);
+  };
+  // Phones get a tighter crop, with lettering and pins kept at a readable size
+  const fit = () => { map.setAttribute('viewBox', small.matches ? '40 -46 520 580' : '0 -36 640 566'); map.style.setProperty('--k', small.matches ? Math.min(1.5, Math.max(1, .86 * 520 / map.clientWidth)).toFixed(2) : 1); };
+  fit(); new ResizeObserver(fit).observe(map.parentNode);
+  for (const k of order) legs[k].btn.addEventListener('click', () => play([k]));
+  if (still) order.forEach(k => place(k, 1, .16));
+  else {
+    order.forEach(k => { place(k, 0, .16); legs[k].pin.style.display = 'none'; });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (!job) play(order); } }, { threshold: .45 });
+    io.observe(map);
+  }
+}
+
 /* ---------- 3D demos load only when someone gets near them ---------- */
 {
   const near = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     near.disconnect();
-    import('./demos.js').then(m => m.start(still)).catch(err => { console.warn(err); document.querySelectorAll('.stage').forEach(s => s.classList.add('off')); });
+    import('./demos.js?v=10').then(m => m.start(still)).catch(err => { console.warn(err); document.querySelectorAll('.stage').forEach(s => s.classList.add('off')); });
   }, { rootMargin: '900px' });
   near.observe($('#wrist')); near.observe($('#rover'));
 }
