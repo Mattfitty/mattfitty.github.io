@@ -1,0 +1,207 @@
+// Matthew Fticar's portfolio. No build step: edit these files directly.
+const $ = (q, el = document) => el.querySelector(q);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const make = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent?.append(e);
+  return e;
+};
+
+/* ---------- The line: a pipe that turns into a running route ---------- */
+{
+  const main = $('main'), svg = $('#line'), oval = $('#oval'), fuego = $('#fuego'), km = $('#km b'), track = $('.track'), pin = $('.pin'), lapSvg = $('.lap');
+  let strokes = [], keys = [], drawn = 0, goal = 0, ticking = false, loop = null, then = 0;
+
+  // Rounded corners through a list of points
+  const route = (pts, r) => {
+    let d = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      const la = Math.hypot(a.x - b.x, a.y - b.y), lc = Math.hypot(c.x - b.x, c.y - b.y);
+      const q = Math.min(r, la / 2, lc / 2);
+      if (q < 1) continue;
+      d += `L${b.x + (a.x - b.x) / la * q} ${b.y + (a.y - b.y) / la * q}Q${b.x} ${b.y} ${b.x + (c.x - b.x) / lc * q} ${b.y + (c.y - b.y) / lc * q}`;
+    }
+    const e = pts.at(-1);
+    return d + `L${e.x} ${e.y}`;
+  };
+
+  // Where the crater sits once the photo is cropped to fit
+  const crater = box => {
+    const cs = getComputedStyle(fuego).objectPosition.split(' ').map(parseFloat);
+    const w = fuego.clientWidth, h = fuego.clientHeight, k = Math.max(w / 1536, h / 2048);
+    return { k, x: box.x + 1266 * k + (w - 1536 * k) * cs[0] / 100, y: box.y + 958 * k + (h - 2048 * k) * cs[1] / 100 };
+  };
+
+  const build = () => {
+    const o = main.getBoundingClientRect();
+    const at = el => { const b = el.getBoundingClientRect(); return { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height, el }; };
+    const nodes = [...main.querySelectorAll('.n')].filter(n => n.offsetParent || getComputedStyle(n).display !== 'none').map(at);
+    const cut = nodes.findIndex(n => n.el.classList.contains('reduce'));
+    const pipe = nodes.slice(0, cut + 1), rest = nodes.slice(cut);
+    svg.replaceChildren();
+
+    // Running route, first part: down to the track
+    const tr = at(track), gx = nodes[0].x, H = pin.clientHeight;
+    const before = rest.filter(n => n.y < tr.y), after = rest.filter(n => n.y > tr.y + tr.h - 1);
+    const dOne = route([...before, { x: gx, y: tr.y }], 46);
+    // The lap, drawn inside the held screen: in from the left gutter, once around, and back out
+    const pb = pin.getBoundingClientRect(), ob = oval.getBoundingClientRect();
+    const b = { x: ob.left - pb.left, y: ob.top - pb.top, w: ob.width, h: ob.height };
+    const R = b.h / 2, x1 = b.x + R, x2 = b.x + b.w - R, yb = b.y + b.h, out = H - 28, far = tr.w - gx;
+    const dIn = route([{ x: gx, y: 0 }, { x: gx, y: yb }, { x: x1, y: yb }], 46);
+    const lap = `L${x2} ${yb}A${R} ${R} 0 0 0 ${x2} ${b.y}L${x1} ${b.y}A${R} ${R} 0 0 0 ${x1} ${yb}`;
+    const dOut = route([{ x: x1, y: yb }, { x: far, y: yb }, { x: far, y: out }, { x: gx, y: out }, { x: gx, y: H }], 46).replace(/^M[^LQ]*/, '');
+    const dLap = dIn + lap + dOut;
+    // Last part: on past the race and up to the volcano
+    const c = crater(at(fuego)), last = after.at(-1), top = Math.max(last.y + 60, c.y - 330 * c.k - 60);
+    let dTwo = route([{ x: gx, y: tr.y + tr.h }, ...after, { x: last.x, y: Math.max(top - 50, last.y + 20) }], 46);
+    dTwo += `C${last.x} ${top + 130 * c.k} ${c.x + 40 * c.k} ${c.y - 330 * c.k} ${c.x - 10 * c.k} ${c.y - 190 * c.k}S${c.x} ${c.y - 70 * c.k} ${c.x} ${c.y}`;
+    const dPipe = route(pipe, 34);
+    lapSvg.replaceChildren();
+
+    const small = innerWidth < 861, W = small ? 12 : 20;
+    make('path', { d: dPipe, stroke: 'rgba(120,130,150,.45)', 'stroke-width': 1.5, 'stroke-dasharray': '18 6 4 6' }, svg);
+    const runs = [[dOne, svg], [dLap, lapSvg], [dTwo, svg]];
+    for (const [d, where] of runs) make('path', { d, stroke: 'rgba(150,165,195,.45)', 'stroke-width': 1.5, 'stroke-dasharray': '6 8' }, where);
+    const p = [['#b93508', W], ['#f0501a', W * .74], ['#ff9a70', W * .16]].map(([stroke, w]) => make('path', { d: dPipe, stroke, 'stroke-width': w }, svg));
+    const t = runs.map(([d, where]) => make('path', { d, stroke: '#f0501a', 'stroke-width': small ? 4 : 5, 'stroke-linecap': 'butt' }, where));
+    const L1 = p[0].getTotalLength(), len = t.map(e => e.getTotalLength()), start = [L1, L1 + len[0], L1 + len[0] + len[1]];
+    const probe = make('path', { d: dIn }, lapSvg), a = probe.getTotalLength();
+    probe.setAttribute('d', dIn + lap); const z = probe.getTotalLength(); loop = [start[1] + a, start[1] + z]; probe.remove();
+
+    // Flanges at the start, at each job, and where the pipe narrows
+    const flange = (n, vertical = true) => {
+      const g = make('g', { transform: `translate(${n.x} ${n.y})${vertical ? '' : 'rotate(90)'}` }, svg);
+      const w = W * 1.9, h = W * .34;
+      for (const y of [-h - .8, .8]) make('rect', { x: -w / 2, y, width: w, height: h, rx: 1.5, fill: '#8d2705' }, g);
+    };
+    pipe.filter(n => /flange|cap|reduce/.test(n.el.className)).forEach(n => flange(n));
+
+    strokes = [...p.map(e => ({ e, a: 0, L: L1 })), ...t.map((e, i) => ({ e, a: start[i], L: len[i] }))];
+    // Map scroll height to length along the line. Sideways runs use up a little scroll;
+    // the lap uses the whole stretch of scroll where the track is held on screen.
+    keys = []; let y = -1e9;
+    const step = 14, add = (py, q, gain = step * .1) => { y = Math.max(y + gain, py); keys.push([y, q]); };
+    const along = (e, a, L, dy = 0) => { for (let s = 0; s < L + step; s += step) { const q = Math.min(s, L); add(e.getPointAtLength(q).y + dy, a + q); } };
+    along(p[0], 0, L1); along(t[0], start[0], len[0]);
+    const eye = innerHeight * .68, held = tr.h - H, inY = Math.min(eye, yb - 50);
+    add(tr.y + inY, start[1] + inY, 0);
+    add(tr.y + eye + held * .08, loop[0], 0); add(tr.y + eye + held * .86, loop[1], 0);
+    add(tr.y + eye + held, start[1] + len[1], 0);
+    along(t[2], start[2], len[2]);
+    svg._all = start[2] + len[2];
+    aim(); if (still) drawn = goal; paint();
+  };
+
+  const lengthAt = y => {
+    let lo = 0, hi = keys.length - 1;
+    if (y <= keys[0][0]) return 0;
+    if (y >= keys[hi][0]) return keys[hi][1];
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; keys[m][0] < y ? lo = m : hi = m; }
+    const [y0, s0] = keys[lo], [y1, s1] = keys[hi];
+    return s0 + (s1 - s0) * (y - y0) / (y1 - y0);
+  };
+  const aim = () => {
+    const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+    const lead = scrollY < 10 ? innerHeight * .97 : innerHeight * .68;
+    goal = still || end ? svg._all : lengthAt(scrollY + lead);
+  };
+  const paint = () => {
+    for (const { e, a, L } of strokes) {
+      const v = Math.max(0, Math.min(L, drawn - a));
+      e.style.visibility = v > 0 ? 'visible' : 'hidden';
+      e.setAttribute('stroke-dasharray', `${v} ${L + 10}`);
+    }
+    const f = Math.max(0, Math.min(1, (drawn - loop[0]) / (loop[1] - loop[0])));
+    km.textContent = Math.round(f * 100);
+  };
+  const tick = t => {
+    const dt = Math.min(200, t - then || 16); then = t;
+    drawn += (goal - drawn) * (1 - Math.exp(-dt / 110));
+    if (Math.abs(goal - drawn) < .6) { drawn = goal; ticking = false; }
+    paint();
+    if (ticking) requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!keys.length) return; aim(); if (still) { drawn = goal; paint(); } else if (!ticking) { ticking = true; then = 0; requestAnimationFrame(tick); } };
+
+  addEventListener('scroll', wake, { passive: true });
+  let t; const again = () => { clearTimeout(t); t = setTimeout(() => { build(); wake(); }, 80); };
+  const watch = new ResizeObserver(again); watch.observe(main);
+  document.fonts?.ready.then(again);
+
+  // Lane lines on the track
+  const lanes = $('svg', oval);
+  const drawLanes = () => {
+    const w = oval.clientWidth, h = oval.clientHeight; lanes.replaceChildren();
+    for (let i = 0; i < 5; i++) {
+      const g = i * (w < 500 ? 8 : 15) + (w < 500 ? 4 : 7.5);
+      make('rect', { x: g, y: g, width: w - 2 * g, height: h - 2 * g, rx: h / 2 - g, fill: 'none', stroke: 'rgba(255,255,255,.28)', 'stroke-width': 1.5 }, lanes);
+    }
+  };
+  const ro = new ResizeObserver(drawLanes); ro.observe(oval);
+}
+
+/* ---------- Header ---------- */
+{
+  const bar = $('.top'), links = [...document.querySelectorAll('.top nav a')];
+  const secs = links.map(a => $(a.hash));
+  const mark = () => {
+    bar.classList.toggle('on', scrollY > 40);
+    let k = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; });
+    links.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  };
+  addEventListener('scroll', mark, { passive: true }); mark();
+}
+
+/* ---------- Pipe flow demo ---------- */
+{
+  const id = i => document.getElementById(i), [D, N, L] = ['D', 'N', 'L'].map(id), flow3 = id('rp3');
+  const flow = (mm, elbows, len) => {              // m3/s for a fixed pressure drop
+    const d = mm / 1000, rho = 998, mu = 1.0e-3, eps = 4.5e-5, dp = 1e5;
+    let v = 3;
+    for (let i = 0; i < 40; i++) {
+      const re = rho * v * d / mu;
+      const f = .25 / Math.log10(eps / (3.7 * d) + 5.74 / re ** .9) ** 2; // Swamee-Jain
+      v = Math.sqrt(2 * dp / rho / (f * len / d + .9 * elbows + 1.5));
+    }
+    return { q: v * Math.PI * d * d / 4, v };
+  };
+  const base = flow(50, 8, 12).q;
+  let speed = 0, off = 0, seen = false, prev = 0;
+  const set = () => {
+    const d = +D.value, n = +N.value, len = +L.value, r = flow(d, n, len), g = Math.round((r.q / base - 1) * 100);
+    id('oD').textContent = d + ' mm'; id('oN').textContent = n; id('oL').textContent = len + ' m';
+    id('gain').textContent = (g > 0 ? '+' : g < 0 ? '−' : '+') + Math.abs(g) + '%';
+    id('gnote').textContent = `${(r.q * 1000).toFixed(1)} L/s. ` + (g >= 42 ? 'You found 42% or more.' : g === 0 ? 'Now aim for +42%.' : `${42 - g} points to go.`);
+    id('gbar').style.width = Math.max(1.5, Math.min(100, (g + 30) / 120 * 100)) + '%';
+    const W = 380 + len * 9, x0 = (600 - W) / 2, jogs = n / 2, w = d * .52, up = 52, lo = 158;
+    let pts = [[x0, lo]], y = lo;
+    for (let i = 1; i <= jogs; i++) { const x = x0 + W * i / (jogs + 1); pts.push([x, y]); y = y === lo ? up : lo; pts.push([x, y]); }
+    pts.push([x0 + W, y]);
+    const path = 'M' + pts.map(p => p.join(' ')).join('L');
+    id('rp1').setAttribute('d', path); id('rp2').setAttribute('d', path); flow3.setAttribute('d', path);
+    id('rp1').setAttribute('stroke-width', w + 7); id('rp2').setAttribute('stroke-width', w);
+    flow3.setAttribute('stroke-width', w * .3); flow3.setAttribute('stroke-dasharray', `${w * .5} ${w * 1.1}`);
+    flow3._p = w * 1.6; speed = r.v * 42;
+  };
+  [D, N, L].forEach(e => e.addEventListener('input', set)); set();
+  id('rig').addEventListener('submit', e => e.preventDefault());
+  if (!still) {
+    const run = t => { if (!seen) return; off = (off + speed * Math.min(.05, (t - prev) / 1000)) % flow3._p; prev = t; flow3.setAttribute('stroke-dashoffset', -off); requestAnimationFrame(run); };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; prev = performance.now(); requestAnimationFrame(run); } else seen = e.isIntersecting; });
+    io.observe(id('rig'));
+  }
+}
+
+/* ---------- 3D demos load only when someone gets near them ---------- */
+{
+  const near = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    near.disconnect();
+    import('./demos.js').then(m => m.start(still)).catch(err => { console.warn(err); document.querySelectorAll('.stage').forEach(s => s.classList.add('off')); });
+  }, { rootMargin: '900px' });
+  near.observe($('#wrist')); near.observe($('#rover'));
+}
