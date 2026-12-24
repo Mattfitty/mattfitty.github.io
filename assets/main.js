@@ -4,6 +4,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NS = 'http://www.w3.org/2000/svg';
 const make = (tag, attrs, parent) => {
   const e = document.createElementNS(NS, tag);
+  if (tag === 'path' && !attrs.fill) e.setAttribute('fill', 'none');
   for (const k in attrs) e.setAttribute(k, attrs[k]);
   parent?.append(e);
   return e;
@@ -12,6 +13,8 @@ const make = (tag, attrs, parent) => {
 /* ---------- The line: a pipe that turns into a running route ---------- */
 {
   const main = $('main'), svg = $('#line'), oval = $('#oval'), fuego = $('#fuego'), km = $('#km b'), track = $('.track'), pin = $('.pin'), lapSvg = $('.lap');
+  const beats = [...document.querySelectorAll('.beats li')].map(li => ({ li, km: +li.dataset.km }));
+  let fittings = [], cone = null;
   let strokes = [], keys = [], drawn = 0, goal = 0, ticking = false, loop = null, then = 0;
 
   // Rounded corners through a list of points
@@ -71,14 +74,44 @@ const make = (tag, attrs, parent) => {
     const L1 = p[0].getTotalLength(), len = t.map(e => e.getTotalLength()), start = [L1, L1 + len[0], L1 + len[0] + len[1]];
     const probe = make('path', { d: dIn }, lapSvg), a = probe.getTotalLength();
     probe.setAttribute('d', dIn + lap); const z = probe.getTotalLength(); loop = [start[1] + a, start[1] + z]; probe.remove();
+    // Where the run nearly ended
+    for (const k of [65, 80]) {
+      const q = t[1].getPointAtLength(a + (z - a) * k / 100), g = make('g', { class: 'mark', transform: `translate(${q.x} ${q.y})` }, lapSvg);
+      make('circle', { r: small ? 5 : 7 }, g);
+      const up = q.y < b.y + 4, tx = make('text', { x: up ? 0 : small ? 11 : -14, y: up ? -14 : 5, 'text-anchor': up ? 'middle' : small ? 'start' : 'end' }, g); tx.textContent = k;
+    }
 
-    // Flanges at the start, at each job, and where the pipe narrows
-    const flange = (n, vertical = true) => {
-      const g = make('g', { transform: `translate(${n.x} ${n.y})${vertical ? '' : 'rotate(90)'}` }, svg);
-      const w = W * 1.9, h = W * .34;
-      for (const y of [-h - .8, .8]) make('rect', { x: -w / 2, y, width: w, height: h, rx: 1.5, fill: '#8d2705' }, g);
+    // Shading across the fittings, dark at the edges like the pipe itself
+    const defs = make('defs', {}, svg);
+    const shade = (id, stops) => { const g = make('linearGradient', { id }, defs); stops.forEach(([o, c]) => make('stop', { offset: o, 'stop-color': c }, g)); };
+    shade('steel', [[0, '#3f4b5e'], [.22, '#8190a6'], [.5, '#e3e9f1'], [.78, '#8190a6'], [1, '#3f4b5e']]);
+    shade('hub', [[0, '#4c586c'], [.3, '#94a2b6'], [.5, '#dbe2ec'], [.7, '#94a2b6'], [1, '#4c586c']]);
+
+    // A bolted flange seen from the side: two raised faces on a gasket, tapered hubs, studs and nuts
+    const flange = (n, blind) => {
+      const g = make('g', { transform: `translate(${n.x} ${n.y})` }, svg), f = make('g', { class: 'fit' }, g);
+      const r = W * 1.12, th = W * .4, gap = W * .07, hub = W * .62, o = W / 2, hb = W * .74, bx = W * .93;
+      const neck = s => make('path', { d: `M${-hb} ${s * (gap + th - 2)}V${s * (gap + th)}L${-o - .5} ${s * (gap + th + hub)}H${o + .5}L${hb} ${s * (gap + th)}V${s * (gap + th - 2)}Z`, fill: 'url(#hub)' }, f);
+      if (!blind) neck(-1);
+      neck(1);
+      for (const s of [-1, 1]) for (const x of [-bx, bx]) make('rect', { x: x - W * .1, y: s > 0 ? gap + th : -gap - th - W * .2, width: W * .2, height: W * .2, rx: 1, fill: '#28354b' }, f);
+      make('rect', { x: -r * .86, y: -gap - 1, width: r * 1.72, height: gap * 2 + 2, fill: '#1c2738' }, f);
+      for (const y of [-gap - th, gap]) make('rect', { x: -r, y, width: r * 2, height: th, rx: W * .07, fill: 'url(#steel)' }, f);
+      let best = 1e9, at = 0;
+      for (let q = 0; q <= L1; q += 6) { const v = p[0].getPointAtLength(q), d = Math.hypot(v.x - n.x, v.y - n.y); if (d < best) { best = d; at = q; } }
+      return { f, at: Math.max(0, at - 4) };
     };
-    pipe.filter(n => /flange|cap|reduce/.test(n.el.className)).forEach(n => flange(n));
+    fittings = pipe.filter(n => /flange|cap/.test(n.el.className)).map(n => flange(n, n.el.classList.contains('cap')));
+
+    // Concentric reducer: the pipe narrows smoothly to the running line
+    {
+      const n = pipe.at(-1), h = Math.round(W * 3.4), thin = small ? 4 : 5;
+      const clip = make('clipPath', { id: 'grow' }, defs), box = make('rect', { x: -W, y: -1, width: W * 2, height: 0 }, clip);
+      const g = make('g', { transform: `translate(${n.x} ${Math.round(n.y)})`, 'clip-path': 'url(#grow)' }, svg);
+      const taper = (w0, w1, fill) => make('path', { d: `M${-w0 / 2} -1C${-w0 / 2} ${h * .5} ${-w1 / 2} ${h * .45} ${-w1 / 2} ${h}H${w1 / 2}C${w1 / 2} ${h * .45} ${w0 / 2} ${h * .5} ${w0 / 2} -1Z`, fill }, g);
+      taper(W, thin, '#b93508'); taper(W * .74, thin, '#f0501a'); taper(W * .16, 0, '#ff9a70');
+      cone = { box, h, at: L1 };
+    }
 
     strokes = [...p.map(e => ({ e, a: 0, L: L1 })), ...t.map((e, i) => ({ e, a: start[i], L: len[i] }))];
     // Map scroll height to length along the line. Sideways runs use up a little scroll;
@@ -89,7 +122,8 @@ const make = (tag, attrs, parent) => {
     along(p[0], 0, L1); along(t[0], start[0], len[0]);
     const eye = innerHeight * .68, held = tr.h - H, inY = Math.min(eye, yb - 50);
     add(tr.y + inY, start[1] + inY, 0);
-    add(tr.y + eye + held * .08, loop[0], 0); add(tr.y + eye + held * .86, loop[1], 0);
+    // Pace of the run: it stalls at 65 and 80 km, as it did on the day
+    for (const [f, k] of [[.05, 0], [.40, 65], [.52, 65], [.61, 80], [.73, 80], [.90, 100]]) add(tr.y + eye + held * f, loop[0] + (loop[1] - loop[0]) * k / 100, 0);
     add(tr.y + eye + held, start[1] + len[1], 0);
     along(t[2], start[2], len[2]);
     svg._all = start[2] + len[2];
@@ -116,7 +150,12 @@ const make = (tag, attrs, parent) => {
       e.setAttribute('stroke-dasharray', `${v} ${L + 10}`);
     }
     const f = Math.max(0, Math.min(1, (drawn - loop[0]) / (loop[1] - loop[0])));
-    km.textContent = Math.round(f * 100);
+    const now = Math.round(f * 100);
+    km.textContent = now;
+    let k = 0; beats.forEach((b, i) => { if (now >= b.km) k = i; });
+    beats.forEach((b, i) => b.li.classList.toggle('now', i === k));
+    for (const { f, at } of fittings) f.classList.toggle('on', drawn > at);
+    cone?.box.setAttribute('height', Math.max(0, Math.min(cone.h + 1, drawn - cone.at + 1)));
   };
   const tick = t => {
     const dt = Math.min(200, t - then || 16); then = t;
