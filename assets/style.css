@@ -73,7 +73,7 @@ a{color:inherit}
 .hero h1{max-width:15ch}
 .hero .lead{margin:24px 0 28px;max-width:40ch}
 
-.soil{background:linear-gradient(#75604d,var(--soil) 55%,var(--deep));color:#f7f1ea;padding:0 0 76px}
+.soil{background:linear-gradient(#75604d,var(--soil) 55%,var(--deep));color:#f7f1ea;padding:0 0 44px}
 .dig{position:relative;padding-top:110px}
 .vault{position:absolute;top:0;height:calc((100% - 75px)*1.125);width:auto;right:max(88px,calc(50% - 540px))}
 .vault.front{z-index:1}
@@ -87,7 +87,8 @@ a{color:inherit}
 .facts b{display:block;font-size:clamp(2.6rem,5vw,4.2rem);line-height:1;font-stretch:118%;font-weight:750;margin-bottom:10px}
 .soil .when{color:#d9c9b8;display:block;margin-top:10px}
 
-.flow{padding:120px 0 130px}
+.flow{padding:60px 0 92px}
+.flow .two{align-items:start}
 .flow h2{margin-bottom:22px}.flow p+p{margin-top:16px}
 .rig{background:var(--ink);color:#fff;border-radius:14px;padding:22px 26px 24px}
 .rig svg{display:block;width:100%;height:auto;margin-bottom:6px}
